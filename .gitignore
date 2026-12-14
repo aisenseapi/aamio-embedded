@@ -1,5 +1,6 @@
 session.exe
 session
+/observation
 conformance
 conformance.exe
 *.o

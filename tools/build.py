@@ -1,4 +1,5 @@
-"""Generate the vector and answer headers, compile the three suites, run them.
+"""Generate the vector and answer headers, compile the four suites, run them, and then the check
+of the observation example's Python side.
 
     python tools/build.py           # the lot
     python tools/build.py --size    # and print what it costs in code and stack
@@ -16,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FLAGS = ["-std=c99", "-Wall", "-Wextra", "-Werror", "-Iinclude", "-Iexamples/sensor"]
 
-# Two suites: the shared vectors through the core, and the sensor loop's own logic.
+# Core vectors, sensor loop, service answers and local device observations.
 # main_esp32.c is not among them, because it needs the SDK and has never been built.
 SUITES = [
     ("conformance", [os.path.join("src", "aamio.c"), os.path.join("test", "conformance.c")]),
@@ -24,6 +25,8 @@ SUITES = [
                  os.path.join("test", "session_test.c")]),
     ("answers", [os.path.join("src", "aamio.c"), os.path.join("examples", "sensor", "session.c"),
                  os.path.join("test", "answers_test.c")]),
+    ("observation", [os.path.join("examples", "observation", "observation.c"),
+                     os.path.join("test", "observation_test.c")]),
 ]
 
 
@@ -62,6 +65,11 @@ def main():
         run([gcc] + FLAGS + ["-O2", "-o", binary] + sources)
         print()
         run([binary])
+
+    # The receiver's side of the observation example is Python for a computer, not C for a
+    # device. It had no check in this repository (a review of 14 December 2026).
+    print()
+    run([sys.executable, os.path.join("test", "observation_endpoint.py")])
 
     if "--size" in sys.argv:
         print()

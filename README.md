@@ -31,6 +31,36 @@ Those live here. **Signing and TLS do not.** They belong to the platform, where
 they are already audited; shipping crypto nobody reviewed alongside a protocol
 helper is how a small client becomes the weakest thing on the device.
 
+## Example: when a device was last heard from
+
+[observation.h](examples/observation/observation.h) and
+[observation.c](examples/observation/observation.c) keep one local timer per
+configured device. Start with zeroed memory. For each new, verified, accepted
+application message, call `aamio_record_accepted(&obs, now_s, &uptime_s)`.
+Pass a null pointer for absent device uptime. Read the state with
+`aamio_observe(&obs, now_s)` on the same event loop. Use whole monotonic
+seconds from this host for both calls. A clock rollback invalidates the sample
+until a new accepted message arrives. Only show uptime for a recent sample.
+
+The 30-second window describes when the endpoint received data. It says
+nothing about when the device sent it or whether it is available now. A
+bridge without keys cannot make this observation. The C example expects an
+existing verifier and replay filter at the endpoint. A read cursor, frame,
+transport acknowledgement or open serial port is insufficient.
+
+[endpoint.py](examples/observation/endpoint.py) shows the hook beside a
+Python carry receiver. It runs on the receiving computer with the desktop
+client (`pip install aamio`), whose `aamio.carry` names the kinds and flags
+it compares with, and not on the microcontroller. This repository's
+`python/aamio.py` is the device module of the same name and has no `carry`:
+where that folder comes first on the path, pass the desktop client's module
+as `PeerObservation(key, carry=...)`. The C build tests the small timer on
+its own. `python test/observation_endpoint.py`, which `tools/build.py` also
+runs, checks the Python side from this repository: alone, and against the
+desktop client's own carry receiver where that client is installed or checked
+out beside this repository. No extra frame, field, status file or network
+request is required.
+
 ## Measured
 
 Measured on 21 September 2026 with gcc 16.2.0 (MinGW-W64 x86-64, ucrt) at

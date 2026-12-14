@@ -2,6 +2,18 @@
 
 aamio-embedded ships from git and carries no version of its own; entries are dated.
 
+## 2026-12-14, an example of when a device was last heard from
+
+- `examples/observation/`: a few lines of C99 (`observation.c`, `observation.h`) that a receiver calls when it has
+  taken a new, verified message from one device, and that answer whether the device was heard from within thirty
+  seconds by the receiver's own steady clock: `AAMIO_NEVER_SEEN`, `AAMIO_RECENTLY_SEEN`, `AAMIO_STALE` or
+  `AAMIO_CLOCK_CHANGED`, with the device's own uptime beside it where the device said it. A copy of a message, a
+  refused one, or a clock that went back never makes a device look recently seen. `endpoint.py` is the same for a
+  receiver in Python that holds the carry state of the desktop `aamio` package: it is given that package's `carry`
+  module, or says clearly that the package is not there. It is an example beside the core: the core is the same bytes
+  as before, and nothing here is a format on the air or in a file. Tests: `test/observation_test.c` (14 checks) and
+  `test/observation_endpoint.py` (18), both run by `tools/build.py`.
+
 ## 2026-09-24, the transport under MicroPython itself
 
 Findings N3, N4 and N5 of the health check of 21 September 2026, each with a
